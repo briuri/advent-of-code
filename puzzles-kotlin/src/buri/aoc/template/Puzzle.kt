@@ -34,9 +34,15 @@ class Puzzle : BasePuzzle() {
      */
     override fun run(part: Part, input: List<String>): Number {
 
+        var result = -1
         for (line in input) {
 
         }
-        return -1
+        if (part.isOne()) {
+            
+        } else {
+            
+        }
+        return result
     }
 }
