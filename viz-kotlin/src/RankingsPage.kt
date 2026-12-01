@@ -139,7 +139,7 @@ class RankingsPage(companyMetadata: String) : BaseRankingsPage(companyMetadata) 
      */
     private fun maskName(name: String): String {
         val masked = StringBuilder(name)
-        val index = masked.indexOf(" ")
+        val index = masked.lastIndexOf(" ")
         val maskPoint = 4
         if (index != -1 && index + maskPoint < masked.length) {
             val truncate = index + maskPoint
