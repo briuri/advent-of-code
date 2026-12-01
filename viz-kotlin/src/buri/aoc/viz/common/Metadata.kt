@@ -96,7 +96,11 @@ class Puzzle(puzzleNode: ObjectNode) {
     companion object {
         // Total number of puzzles each year.
         fun getTotalPuzzles(year: String): Int {
-            return if (year == "2025") { 12 } else 25
+            return if (year in listOf("2015", "2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023", "2024")) {
+                25
+            } else {
+                12
+            }
         }
     }
 }
