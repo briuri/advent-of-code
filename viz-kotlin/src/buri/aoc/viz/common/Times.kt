@@ -268,7 +268,7 @@ class Scoring(val type: ScoringType, val drop: Int = 0) {
     
     // Checks if a time is dropped from calculation
     fun isDropped(timeIndex: Int, totalTimes: Int): Boolean {
-        return (type == ScoringType.SUM && (totalTimes - timeIndex) <= drop)
+        return (type == ScoringType.SUM && totalTimes > drop && (totalTimes - timeIndex) <= drop)
     }
 }
 
@@ -280,11 +280,15 @@ class PlayerTimes(puzzleTimes: PuzzleTimes, val name: String, val times: List<Ti
 
     // Total stars earned by this player.
     val stars = puzzleTimes.getStars(name)
-
+    
     // Time to use in the event of star ties.
     val tiebreakerTime: Long = when (scoring.type) {
         ScoringType.MEDIAN -> calculateMedianTime(times)
-        else -> calculateTotalTime(times.dropLast(scoring.drop)) 
+        else -> {
+            // Don't drop times early in competition.
+            val drop = if (times.size > scoring.drop) { scoring.drop } else { 0 }
+            calculateTotalTime(times.dropLast(drop))
+        } 
     }
 
     // How many first-place medals this player has.
