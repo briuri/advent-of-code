@@ -107,9 +107,7 @@ class RankingsPage(companyMetadata: String) : BaseRankingsPage(companyMetadata) 
         resetPage()
         insertHeader(year, false)
         insertTopOverall(year, playerTimes, false)
-        if (year != CURRENT_YEAR) {
-            insertTopDivisionsChart(year, playerTimes)
-        }
+        insertTopDivisionsChart(year, playerTimes)
         insertTotalSolvesChart(year, puzzleTimes)
         insertTopDaily(year, puzzleTimes)
         insertFooter(true)
@@ -327,6 +325,9 @@ class RankingsPage(companyMetadata: String) : BaseRankingsPage(companyMetadata) 
      */
     private fun insertTopDivisionsChart(year: String, playerTimes: List<PlayerTimes>) {
         val company = companies[year]!!
+        if (company.divisionLabel == "") {
+            return
+        }
         val eligiblePlayers = playerTimes.filter { it.name !in company.ineligible }
         val numOverall = company.maxPlaces.coerceAtMost(eligiblePlayers.size)
         if (numOverall == 0 || company.allDivisions.isEmpty()) {
