@@ -32,11 +32,12 @@ class Puzzle : BasePuzzle() {
             map.putIfAbsent(num, 0)
             map[num] = map[num]!! + 1
         }
-        if (part.isOne()) {
-            val sorted = map.entries.sortedByDescending { it.value }
-            return (sorted[0].key * sorted[1].key * sorted[2].key)
+        val sortOrder = if (part.isOne()) {
+            -1
+        } else {
+            1
         }
-        val sorted = map.entries.sortedBy { it.value }
+        val sorted = map.entries.sortedBy { it.value * sortOrder }
         return (sorted[0].key * sorted[1].key * sorted[2].key)
     }
 }
