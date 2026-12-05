@@ -35,10 +35,7 @@ class Puzzle : BasePuzzle() {
 
         // Part 2
         var maxD = Int.MIN_VALUE
-        val stepCounts = waypoints.associateWith { 0 }.toMutableMap()
-        for (step in input[0]) {
-            stepCounts[step] = stepCounts[step]!! + 1
-        }
+        val stepCounts = input[0].groupingBy { it }.eachCount()
         for (path in generatePermutations(waypoints.toList())) {
             maxD = max(maxD, getDistance(path, stepCounts))
         }
@@ -52,7 +49,7 @@ class Puzzle : BasePuzzle() {
             val repeats = if (stepCounts == null) {
                 1
             } else {
-                stepCounts[step]!!
+                stepCounts[step] ?: 0
             }
             repeat(repeats) {
                 val next = waypoints.indexOf(step)
