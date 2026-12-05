@@ -27,17 +27,13 @@ class Puzzle : BasePuzzle() {
      */
     override fun run(part: Part, input: List<String>): Number {
         val numbers = input.map { it.toInt() }
-        val map = mutableMapOf<Int, Int>()
-        for (num in numbers) {
-            map.putIfAbsent(num, 0)
-            map[num] = map[num]!! + 1
-        }
+        val numCounts = numbers.groupingBy { it }.eachCount()
         val sortOrder = if (part.isOne()) {
             -1
         } else {
             1
         }
-        val sorted = map.entries.sortedBy { it.value * sortOrder }
+        val sorted = numCounts.entries.sortedBy { it.value * sortOrder }
         return (sorted[0].key * sorted[1].key * sorted[2].key)
     }
 }
