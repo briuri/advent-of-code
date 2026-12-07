@@ -177,21 +177,4 @@ class Puzzle : BasePuzzle() {
         }
         return pointsToIds
     }
-
-    fun Map<Int, Int?>.getPath(start: Int, end: Int): List<Int> {
-        if (start == end) {
-            return emptyList()
-        }
-        val path = mutableListOf<Int>()
-        var current: Int? = end
-        while (current != null) {
-            path.add(current)
-            current = this[current]
-            if (current == start) {
-                path.add(current)
-                return path.reversed()
-            }
-        }
-        throw Exception("No path available.")
-    }
 }

@@ -50,3 +50,23 @@ fun <T> Map<T, T?>.countSteps(start: T, end: T): Int {
     }
     return -1
 }
+
+/**
+ * Builds a start-to-end path (including the endpoints). Returns an empty list if no path can be found.
+ */
+fun <T> Map<T, T?>.getPath(start: T, end: T): List<T> {
+    if (start == end) {
+        return listOf(start)
+    }
+    val path = mutableListOf<T>()
+    var current: T? = end
+    while (current != null) {
+        path.add(current)
+        current = this[current]
+        if (current == start) {
+            path.add(current)
+            return path.reversed()
+        }
+    }
+    return emptyList()
+}
