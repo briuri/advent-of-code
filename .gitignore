@@ -1,4 +1,6 @@
 /out/
+/viz-kotlin/data/cache/
 /viz-kotlin/data/json/company-dasher.json
 /viz-kotlin/data/json/company-dancer.json
-/viz-kotlin/data/cache/
+/viz-kotlin/data/site/dancer/*-top-unabridged.html
+/viz-kotlin/data/site/dasher/*-top-unabridged.html
