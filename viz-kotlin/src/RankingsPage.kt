@@ -101,13 +101,22 @@ class RankingsPage(companyMetadata: String) : BaseRankingsPage(companyMetadata) 
             insertInstructions(year)
             insertFooter(false)
             writePage(company.id, "index.html")
-        }
 
+            // Create Unabridged Top X page for internal use.
+            resetPage()
+            insertHeader(year, false)
+            insertTopOverall(year, playerTimes, false, true)
+            insertTopDivisionsChart(year, playerTimes, true)
+            insertTotalSolvesChart(year, puzzleTimes)
+            insertFooter(true)
+            writePage(company.id, "$year-top-unabridged.html")
+        }
+        
         // Create Top X page.
         resetPage()
         insertHeader(year, false)
-        insertTopOverall(year, playerTimes, false)
-        insertTopDivisionsChart(year, playerTimes)
+        insertTopOverall(year, playerTimes, false, false)
+        insertTopDivisionsChart(year, playerTimes, false)
         insertTotalSolvesChart(year, puzzleTimes)
         insertTopDaily(year, puzzleTimes)
         insertFooter(true)
@@ -116,7 +125,7 @@ class RankingsPage(companyMetadata: String) : BaseRankingsPage(companyMetadata) 
         // Create All Players page.
         resetPage()
         insertHeader(year, false)
-        insertTopOverall(year, playerTimes, true)
+        insertTopOverall(year, playerTimes, true, false)
         insertFooter(true)
         writePage(company.id, "$year-all.html")
     }
@@ -137,7 +146,10 @@ class RankingsPage(companyMetadata: String) : BaseRankingsPage(companyMetadata) 
     /**
      * Obfuscates name to deter robots.
      */
-    private fun maskName(name: String): String {
+    private fun maskName(name: String, showUnabridged: Boolean = false): String {
+        if (showUnabridged) {
+            return name
+        }
         val masked = StringBuilder(name)
         val index = masked.lastIndexOf(" ")
         val maskPoint = 4
@@ -195,9 +207,15 @@ class RankingsPage(companyMetadata: String) : BaseRankingsPage(companyMetadata) 
     /**
      * Adds the Top X Overall section.
      */
-    private fun insertTopOverall(year: String, playerTimes: List<PlayerTimes>, showAll: Boolean) {
+    private fun insertTopOverall(year: String, playerTimes: List<PlayerTimes>, showAll: Boolean, showUnabridged: Boolean) {
         val company = companies[year]!!
-        val numOverall = if (showAll) playerTimes.size else company.maxPlaces.coerceAtMost(playerTimes.size)
+        val numOverall = if (showAll) {
+            playerTimes.size
+        } else if (showUnabridged) {
+            (company.maxPlaces * 2).coerceAtMost(playerTimes.size)
+        } else {
+            company.maxPlaces.coerceAtMost(playerTimes.size)
+        }
         if (numOverall == 0) {
             return
         }
@@ -207,12 +225,14 @@ class RankingsPage(companyMetadata: String) : BaseRankingsPage(companyMetadata) 
             page.append("\t<h2>Top $numOverall Overall</h2>\n")
         }
         page.append(readLastModified(company.id, year))
-        page.append("\t<p>${company.rules}</p>\n")
-        val linkText = if (showAll) "Top" else "All"
+        if (!showUnabridged) {
+            page.append("\t<p>${company.rules}</p>\n")
+            val linkText = if (showAll) "Top" else "All"
 
-        // Show Top/All toggle.
-        page.append("<a href=\"$year-${linkText.lowercase()}.html\">")
-        page.append("<span class=\"overallLink\">Show $linkText Players</span></a>\n")
+            // Show Top/All toggle.
+            page.append("<a href=\"$year-${linkText.lowercase()}.html\">")
+            page.append("<span class=\"overallLink\">Show $linkText Players</span></a>\n")
+        }
         page.append("\t<div class=\"clear\"></div>\n\n<div class=\"overall\">\n")
         page.append("<ol>\n")
 
@@ -247,7 +267,7 @@ class RankingsPage(companyMetadata: String) : BaseRankingsPage(companyMetadata) 
             if (isIneligible) {
                 page.append("<span class=\"ineligible\" title=\"Not eligible for prizes\">")
             }
-            page.append(maskName(player.name))
+            page.append(maskName(player.name, showUnabridged))
             if (!showAll) {
                 page.append(company.getDivisionFor(player.name, true))
             }
@@ -323,13 +343,17 @@ class RankingsPage(companyMetadata: String) : BaseRankingsPage(companyMetadata) 
     /**
      * Adds the Top X Overall by Division section.
      */
-    private fun insertTopDivisionsChart(year: String, playerTimes: List<PlayerTimes>) {
+    private fun insertTopDivisionsChart(year: String, playerTimes: List<PlayerTimes>, showUnabridged: Boolean) {
         val company = companies[year]!!
         if (company.divisionLabel == "") {
             return
         }
         val eligiblePlayers = playerTimes.filter { it.name !in company.ineligible }
-        val numOverall = company.maxPlaces.coerceAtMost(eligiblePlayers.size)
+        val numOverall = if (showUnabridged) {
+            (company.maxPlaces * 2).coerceAtMost(eligiblePlayers.size)
+        } else {
+            company.maxPlaces.coerceAtMost(eligiblePlayers.size)
+        }
         if (numOverall == 0 || company.allDivisions.isEmpty()) {
             return
         }
