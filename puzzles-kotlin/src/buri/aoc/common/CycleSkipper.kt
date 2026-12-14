@@ -29,7 +29,7 @@ class CycleSkipper(private val keyStrategy: () -> String, private val stepStrate
                 val cycleLength = step - firstCycle
                 val remainingCycles = (targetEnd - step) / cycleLength + 1  // integer division
                 // Skip ahead a whole number of cycles
-                step = firstCycle + cycleLength * remainingCycles
+                step = firstCycle + cycleLength * (remainingCycles - 1)
             }
             states[stateKey] = step
             step++
