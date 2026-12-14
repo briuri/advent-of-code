@@ -29,20 +29,14 @@ class Puzzle : BasePuzzle() {
         assertRun(0, 0, true)
     }
 
-    /**
-     * Executes a part of the puzzle using the specified input file.
-     */
     override fun run(part: Part, input: List<String>): Number {
-
-        var result = -1
-        for (line in input) {
-
-        }
-        if (part.isOne()) {
-            
-        } else {
-            
-        }
-        return result
+//        val grid = Grid.fromCharInput(input)
+//        val pathfinder = Pathfinder<Point2D<Int>> { current ->
+//            grid.getNeighbors(current).filter { grid[it] != '#' }
+//        }
+        val sum = 0
+        
+        
+        return sum
     }
 }
