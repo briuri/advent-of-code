@@ -7,6 +7,7 @@ import buri.aoc.common.position.Grid
 import buri.aoc.common.position.MutablePosition
 import buri.aoc.common.position.Point2D
 import org.junit.Test
+import java.util.PriorityQueue
 
 /**
  * Entry point for a daily puzzle
@@ -49,14 +50,13 @@ class Puzzle : BasePuzzle() {
         val start = this.filter { it == 'S' }.first()
         val end = this.filter { it == 'E' }.first()
 
-        val frontier = mutableListOf<State>()
+        val frontier = PriorityQueue<State>(compareBy { it.score })
         frontier.add(State(mutableSetOf(), start, Direction.EAST, 0))
         val lowestScores = mutableMapOf<String, Int>()
 
         val involvedTiles = mutableSetOf<Point2D<Int>>()
         while (frontier.isNotEmpty()) {
-            frontier.sortBy { it.score }
-            val state = frontier.removeFirst()
+            val state = frontier.poll()
 
             // In part 1, ignore paths that reach a square with the same score or higher (only care about score).
             val scoreConditional = if (part.isOne()) {

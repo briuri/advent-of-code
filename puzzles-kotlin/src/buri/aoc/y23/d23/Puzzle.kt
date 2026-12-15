@@ -6,6 +6,7 @@ import buri.aoc.common.countSteps
 import buri.aoc.common.position.Grid
 import buri.aoc.common.position.Point2D
 import org.junit.Test
+import java.util.PriorityQueue
 
 /**
  * Entry point for a daily puzzle
@@ -48,11 +49,10 @@ class Puzzle : BasePuzzle() {
 
         // Now run the possible paths from start to end to find the longest.
         var maxSteps = 0
-        val frontier = mutableListOf<State>()
+        val frontier = PriorityQueue<State>(compareBy { it.steps * -1 })
         frontier.add(State(mutableSetOf(), start, 0))
         while (frontier.isNotEmpty()) {
-            frontier.sortByDescending { it.steps }
-            val state = frontier.removeFirst()
+            val state = frontier.poll()
             if (state.current == end) {
                 maxSteps = maxSteps.coerceAtLeast(state.steps)
                 continue

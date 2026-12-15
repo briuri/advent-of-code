@@ -5,6 +5,7 @@ import buri.aoc.common.Part
 import buri.aoc.common.position.Grid
 import buri.aoc.common.position.Point2D
 import org.junit.Test
+import java.util.PriorityQueue
 
 /**
  * Entry point for a daily puzzle
@@ -38,12 +39,12 @@ class Puzzle : BasePuzzle() {
         // Previous points mapped to the lowest risk to get there.
         val visited = mutableMapOf<Point2D<Int>, Int>()
         visited[start] = 0
-        val frontier = mutableListOf<State>()
+        val frontier = PriorityQueue<State>(compareBy { it.risk })
         frontier.add(State(start, 0))
 
         var current: State?
         while (frontier.isNotEmpty()) {
-            current = frontier.removeFirst()
+            current = frontier.poll()
             if (current.point == end) {
                 return current.risk
             }
@@ -54,7 +55,6 @@ class Puzzle : BasePuzzle() {
                     visited[next] = risk
                 }
             }
-            frontier.sortBy { it.risk }
         }
         return -1
     }

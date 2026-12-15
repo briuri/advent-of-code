@@ -3,6 +3,7 @@ package buri.aoc.y16.d11
 import buri.aoc.common.BasePuzzle
 import buri.aoc.common.Part
 import org.junit.Test
+import java.util.PriorityQueue
 
 /**
  * Entry point for a daily puzzle
@@ -33,12 +34,12 @@ class Puzzle : BasePuzzle() {
         }
         val end = State(0, builder.toString())
 
-        val frontier = mutableListOf<State>()
+        val frontier = PriorityQueue<State>(compareBy { it.getSortOrder()} )
         frontier.add(start)
         val visited = mutableSetOf<State>()
         var current: State?
         while (frontier.isNotEmpty()) {
-            current = frontier.removeFirst()
+            current = frontier.poll()
             visited.add(current)
             if (current == end) {
                 return current.steps
@@ -46,7 +47,6 @@ class Puzzle : BasePuzzle() {
             for (next in current.getNextStates().filter { it !in visited }) {
                 frontier.add(next)
             }
-            frontier.sortByDescending { it.getSortOrder() }
         }
         return -1
     }
@@ -145,7 +145,7 @@ class State(val steps: Int, unsortedState: String) {
                 score += state[i].digitToInt()
             }
         }
-        return score
+        return score * -1
     }
 
     /**

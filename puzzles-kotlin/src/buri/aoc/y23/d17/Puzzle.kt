@@ -7,6 +7,7 @@ import buri.aoc.common.position.Grid
 import buri.aoc.common.position.MutablePosition
 import buri.aoc.common.position.Point2D
 import org.junit.Test
+import java.util.PriorityQueue
 
 /**
  * Entry point for a daily puzzle
@@ -36,15 +37,14 @@ class Puzzle : BasePuzzle() {
         val crucibleRange = if (part.isOne()) (1..3) else (4..10)
 
         val visited = mutableMapOf<String, Int>()
-        val frontier = mutableListOf<State>()
+        val frontier = PriorityQueue<State>(compareBy { it.heatLoss })
         frontier.add(State(Point2D(0, 0), Direction.EAST, 0, 0))
         frontier.add(State(Point2D(0, 0), Direction.SOUTH, 0, 0))
 
         var current: State?
         var bestHeatLoss = Int.MAX_VALUE
         while (frontier.isNotEmpty()) {
-            frontier.sortBy { it.heatLoss }
-            current = frontier.removeFirst()
+            current = frontier.poll()
 
             // The first time we process the end tile is the best heat loss.
             if (current.pos == end) {
@@ -85,7 +85,7 @@ class Puzzle : BasePuzzle() {
      */
     private fun buildMove(grid: Grid<Int>, stepSize: Int, current: State, nextDir: DirectionType): State {
         val next = MutablePosition(current.pos, current.facing)
-        var faceCount = if (nextDir == DirectionType.STRAIGHT) current.faceCount else 0
+        val faceCount = if (nextDir == DirectionType.STRAIGHT) current.faceCount else 0
         when (nextDir) {
             DirectionType.LEFT -> next.turnLeft()
             DirectionType.RIGHT -> next.turnRight()

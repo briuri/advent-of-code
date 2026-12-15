@@ -6,6 +6,7 @@ import buri.aoc.common.extractInts
 import buri.aoc.common.position.Grid
 import buri.aoc.common.position.Point2D
 import org.junit.Test
+import java.util.PriorityQueue
 
 /**
  * Entry point for a daily puzzle
@@ -38,12 +39,12 @@ class Puzzle : BasePuzzle() {
 
         // Previous states mapped to the fewest number of minutes to get there.
         val visited = mutableMapOf<Triple<Int, Int, Tool>, Int>()
-        val frontier = mutableListOf<State>()
+        val frontier = PriorityQueue<State>(compareBy { it.minutes })
         frontier.add(cave.mouth)
 
         var current: State?
         while (frontier.isNotEmpty()) {
-            current = frontier.removeFirst()
+            current = frontier.poll()
 
             // Consider moves with the same tool.
             val moves = mutableSetOf<State>()
@@ -54,7 +55,7 @@ class Puzzle : BasePuzzle() {
                 }
             }
             // Consider swapping tools and staying here.
-            for (tool in Tool.values()) {
+            for (tool in Tool.entries) {
                 val type = cave.getType(current.x, current.y)
                 if (tool != current.tool && tool.invalidType != type) {
                     moves.add(current.copy(tool = tool, minutes = current.minutes + 7))
@@ -69,8 +70,6 @@ class Puzzle : BasePuzzle() {
                     visited[move.position] = move.minutes
                 }
             }
-            // Explore lower cost paths first.
-            frontier.sortBy { it.minutes }
         }
         return visited[target]!!
     }
