@@ -240,8 +240,7 @@ class RankingsPage(companyMetadata: String) : BaseRankingsPage(companyMetadata) 
         val ranks =
             getRanks(year, playerTimes.map { it.tiebreakerTime }, playerTimes.map { it.name in company.ineligible })
         val ineligibleCount = playerTimes.subList(0, numOverall).count { it.name in company.ineligible }
-        val isStandardWidth = !(company.scoring.type != ScoringType.MEDIAN && showAll)
-        val summaryMargin = if (isStandardWidth) 18 else 19
+
         for (i in 0 until playerTimes.size.coerceAtMost(numOverall + ineligibleCount)) {
             val player = playerTimes[i]
             val isIneligible = company.ineligible.contains(player.name)
@@ -259,7 +258,7 @@ class RankingsPage(companyMetadata: String) : BaseRankingsPage(companyMetadata) 
                 .append("<span class=\"emoji\" title=\"Stars\">&#x2B50;</span> ")
 
             // Show tiebreaker time.
-            val tiebreakerTime = SolveTime.formatTime(player.tiebreakerTime, isStandardWidth)
+            val tiebreakerTime = SolveTime.formatTime(player.tiebreakerTime)
             page.append("<span class=\"$timeClass bestTimeLink\" id=\"bestTime$i\" ")
             page.append("title=\"$hoverText\">$tiebreakerTime</span>$SPACE$SPACE")
 
@@ -277,7 +276,7 @@ class RankingsPage(companyMetadata: String) : BaseRankingsPage(companyMetadata) 
             page.append("<br />\n\t\t")
 
             // On next line, show summary of medals global records
-            for (j in 0 until summaryMargin) {
+            for (j in 0 until 19) {
                 page.append(SPACE)
             }
             if (player.hasMedals()) {
@@ -298,7 +297,7 @@ class RankingsPage(companyMetadata: String) : BaseRankingsPage(companyMetadata) 
                 val dayPartial = if (player.times[j].isTotal) "$SPACE$SPACE" else "&#189;$SPACE"
                 page.append("\t\t\t<span class=\"dayLabel\">${dayPartial}d$dayPadding${player.times[j].day}</span>")
                 page.append(SPACE).append(SPACE)
-                val time = SolveTime.formatTime(player.times[j].time, isStandardWidth)
+                val time = SolveTime.formatTime(player.times[j].time)
                 // 2017-2025 use median time, so add descriptive text next to the key times.
                 if (company.scoring.type == ScoringType.MEDIAN) {
                     // Averaged median

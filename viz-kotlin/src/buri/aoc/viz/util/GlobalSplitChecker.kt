@@ -78,7 +78,7 @@ private fun printTimes(title: String, times: Map<String, Long>) {
 /**
  * Formats a millisecond time as a display string.
  */
-private fun formatTime(time: Long) = SolveTime.formatTime(time, isStandardWidth = true, isHTML = false)
+private fun formatTime(time: Long) = SolveTime.formatTime(time, isHTML = false)
 
 /**
  * Left pads a player value.
